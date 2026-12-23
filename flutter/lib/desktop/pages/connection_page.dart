@@ -10,10 +10,10 @@ import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/widgets/popup_menu.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:get/get.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:flutter_hbb/models/peer_model.dart';
 import 'package:flutter_hbb/desktop/pages/device_list_page.dart'; // 私有化设备列表
+import 'package:flutter_hbb/common/management_api.dart';
 
 import '../../common.dart';
 import '../../common/formatter/id_formatter.dart';
@@ -42,17 +42,13 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
   double? get height => bind.isIncomingOnly() ? null : em * 3;
 
   void onUsePublicServerGuide() {
-    const url = "https://rustdesk.com/pricing";
-    canLaunchUrlString(url).then((can) {
-      if (can) {
-        launchUrlString(url);
-      }
-    });
+    // 私有化部署：已预置自有服务器，无需公网服务器引导
   }
 
   @override
   void initState() {
     super.initState();
+    ManagementApi.maybeStartHeartbeat(); // 已激活入网则自动心跳上报在线
     _updateTimer = periodic_immediate(Duration(seconds: 1), () async {
       updateStatus();
     });
